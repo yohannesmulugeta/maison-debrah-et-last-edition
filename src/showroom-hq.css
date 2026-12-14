@@ -101,6 +101,57 @@ body:has(.mdhq) .orig-badge{display:none}
   .mdhq-film{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.mdhq *{transition:none!important}}
+/* Compact showroom-only disclosure. The main site header is unchanged. */
+.mdhq-topbar button,.mdhq-topbar input{font:inherit}
+.site-header--showroom :is(a,button,summary,input):focus-visible{outline:2px solid #87654f;outline-offset:3px}
+.mdhq-toplabel{font-size:.66rem;text-transform:uppercase;letter-spacing:.16em;color:#526259}
+.mdhq-menu-button{display:inline-flex;align-items:center;gap:.65rem;min-height:44px;padding:0 .25rem;border:0;background:none;color:#22382c;font-size:.82rem;font-weight:650;cursor:pointer}
+.mdhq-menu-lines{display:grid;gap:4px;width:16px}
+.mdhq-menu-lines i{height:1px;background:currentColor;display:block;transition:transform .2s}
+.mdhq-menu-button[aria-expanded=true] i:first-child{transform:translateY(2.5px) rotate(45deg)}
+.mdhq-menu-button[aria-expanded=true] i:last-child{transform:translateY(-2.5px) rotate(-45deg)}
+.mdhq-menu-panel{position:absolute;top:100%;right:0;width:min(500px,calc(100vw - 36px));max-height:calc(100dvh - 75px);overscroll-behavior:contain;overflow:auto;padding:1rem 1.15rem 1.15rem;background:#fffffff7;border:1px solid #d9ded8;box-shadow:0 18px 35px #20231c25;color:#24372b}
+.mdhq-menu-panel[hidden]{display:none}
+.mdhq-panel-head{display:flex;align-items:center;justify-content:space-between;gap:.8rem;font-family:Garamond,Georgia,serif;font-size:1.46rem}
+.mdhq-panel-head strong{font-weight:400}
+.mdhq-panel-head button{border:0;color:#24372b;background:none;cursor:pointer;width:42px;height:42px;font-family:inherit;font-size:1.5rem}
+.mdhq-room-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem;margin:.6rem 0 .95rem}
+.mdhq-room-shortcuts button{color:#24372b;min-height:43px;border:1px solid #d9ded8;background:#f3f5f1;padding:.24rem;cursor:pointer;font-size:.77rem}
+.mdhq-room-shortcuts button:hover{background:#e9ece8}
+.mdhq-full-menu{display:grid;grid-template-columns:1fr 1fr;gap:.25rem .85rem;align-items:start}
+.mdhq-full-menu a,.mdhq-full-menu summary{display:flex;align-items:center;min-height:38px;color:#24372b;text-decoration:none;font-size:.82rem;border-bottom:1px solid #d9ded8;padding:.24rem .16rem;cursor:pointer}
+.mdhq-full-menu a:hover,.mdhq-full-menu summary:hover{color:#72563e}
+.mdhq-full-menu summary{list-style:none;justify-content:space-between}
+.mdhq-full-menu summary::-webkit-details-marker{display:none}
+.mdhq-full-menu summary::after{content:"+";font-size:1rem}
+.mdhq-full-menu details[open] summary::after{content:"-"}
+.mdhq-full-menu details a{padding-left:.7rem;font-size:.76rem}
+.mdhq :is(#mdhq-index,.mdhq-spread,#main-content){scroll-margin-top:77px}
+@media(prefers-reduced-motion:reduce){.mdhq-menu-lines i{transition:none}}
+
+
+.site-header.site-header--showroom{position:sticky;top:0;z-index:110;background:rgba(255,255,255,.92);backdrop-filter:blur(13px);color:#24372b;box-shadow:0 1px 0 rgba(40,57,47,.16)}
+.site-header--showroom .header-top{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:'brand label actions';height:54px;max-width:1280px;margin:auto;gap:12px;padding:0 max(0px,calc((1200px - 100vw)/2))}
+@media(max-width:1392px){.site-header--showroom .header-top{padding-inline:max(24px,4vw)}}
+.site-header--showroom .brand{grid-area:brand;justify-self:start;width:132px;display:flex;align-items:center;min-height:44px}
+.site-header--showroom .brand img{width:132px;height:auto;display:block}
+.site-header--showroom .mdhq-toplabel{grid-area:label}
+.site-header--showroom .header-actions{grid-area:actions}
+.site-header--showroom .mdhq-panel-shell{position:absolute;inset:100% max(24px,calc((100% - 1280px)/2)) auto auto;width:min(500px,calc(100vw - 36px));z-index:4}
+.site-header--showroom .mdhq-menu-panel{position:static;inset:auto;width:100%}
+.site-header--showroom .mdhq-menu-panel .header-search{display:flex;position:relative;align-items:center;background:#fffefa;color:#24372b;border:1px solid #c9c1b0;width:100%;min-height:44px;margin:1rem 0 0;padding:0 .55rem;gap:.55rem;box-shadow:none}
+.site-header--showroom .mdhq-menu-panel .header-search input{width:100%;min-width:0;color:#24372b;position:static;background:none;border:0}
+.site-header--showroom .mdhq-menu-panel .header-search button{display:grid;place-items:center;position:static;min-height:38px;min-width:38px;background:none;color:#24372b;border:0;cursor:pointer}
+.site-header--showroom .mdhq-menu-panel .header-search>svg{display:none}
+@media(max-width:650px){
+ .site-header--showroom .header-top{grid-template-columns:1fr 1fr;grid-template-areas:'brand actions';height:50px;padding-inline:16px}
+ .site-header--showroom :is(.brand,.brand img){width:116px}
+ .site-header--showroom .mdhq-toplabel{display:none}
+ .site-header--showroom .mdhq-panel-shell{right:16px;width:calc(100vw - 32px)}
+ .site-header--showroom .mdhq-menu-panel{padding:.75rem}
+ .mdhq :is(#mdhq-index,.mdhq-spread){scroll-margin-top:67px}
+}
+
 /* Portrait film cards inspired by the Maison editorial rail. Posters load, never idle MP4s. */
 .mdhq-shorts{background:#f2f1ee;padding:clamp(54px,7vw,95px) 0 clamp(59px,7.5vw,103px);border-top:1px solid var(--line)}
 .mdhq-shorts-head{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:1.8rem}
@@ -124,6 +175,19 @@ body:has(.mdhq) .orig-badge{display:none}
 @media(max-width:650px){.mdhq-short-strip{grid-auto-columns:58%;gap:.68rem}.mdhq-shorts-head{margin-bottom:1rem;align-items:center}.mdhq .mdhq-strip-buttons button{width:36px;height:36px}}
 
 
+/* Desktop showroom uses the same centred menu and hover panels as the homepage. */
+.site-header--showroom .mdhq-desktop-nav{display:none}
+@media(min-width:1101px){
+ .site-header.site-header--showroom .header-top{grid-template-columns:minmax(135px,1fr) auto minmax(87px,1fr);grid-template-areas:'brand nav actions';gap:18px}
+ .site-header--showroom .mdhq-toplabel,.site-header--showroom .header-actions,.site-header--showroom .mdhq-panel-shell{display:none}
+ .site-header.site-header--showroom .mdhq-desktop-nav{display:flex;grid-area:nav;justify-self:center;align-self:stretch;align-items:stretch;width:auto;max-width:none;height:54px;gap:clamp(12px,1.5vw,24px);margin:0;padding:0}
+ .site-header--showroom .mdhq-desktop-nav>a{align-self:center}
+ .site-header--showroom .mdhq-desktop-nav>a,.site-header--showroom .nav-menu-trigger>a{font-size:12px;letter-spacing:.01em;color:#2a352f}
+ .site-header--showroom .mdhq-desktop-nav .nav-menu{display:flex;align-items:center;height:100%}
+ .site-header--showroom .mdhq-desktop-nav .nav-dropdown{top:calc(100% - 14px);padding-top:14px}
+ .site-header--showroom .mdhq-desktop-nav :is(a,button):focus-visible{outline-offset:2px}
+}
+
 /* Full-width landscape film; keep the portrait reel separate. */
 .mdhq-film{display:block;padding:clamp(36px,6vw,85px) 0 0}
 .mdhq-film-copy{margin-bottom:clamp(25px,4vw,50px)}
@@ -140,3 +204,44 @@ body:has(.mdhq) .orig-badge{display:none}
  }
 }
 @media (orientation:portrait) {.mdhq-landscape{max-height:calc(100svh - 50px)}}
+
+
+/* Shared compact layout for public routes. Keep inquiry actions visible beside the menu. */
+.site-header.site-header--shared-compact .header-top{grid-template-columns:minmax(96px,1fr) auto;grid-template-areas:"brand actions";padding-inline:clamp(12px,3vw,38px);height:54px}
+.site-header.site-header--shared-compact .mdhq-quick-actions{display:flex;align-items:center;justify-content:flex-end;gap:2px}
+.site-header--shared-compact .mdhq-quick-actions>:is(a,button){position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;width:auto;min-width:39px;min-height:44px;padding:0 7px;border:0;border-radius:3px;background:none;color:#26322d;filter:none}
+.site-header--shared-compact .mdhq-quick-actions>:is(a,button):hover,.site-header--shared-compact .mdhq-quick-actions>[aria-expanded=true]{background:#eef0eb;color:#2a352f}
+.site-header--shared-compact .mdhq-quick-actions svg,.site-header--shared-compact .mdhq-search-inline svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7}
+.site-header--shared-compact .mdhq-quick-actions .cart-count{top:3px;right:1px;min-width:14px;min-height:14px;font-size:9px;line-height:1}
+.site-header.site-header--shared-compact .mdhq-search-shell{display:block;max-width:420px}
+.site-header--shared-compact .mdhq-search-inline{display:flex;align-items:center;gap:5px;padding:9px;background:#fff;border:1px solid #d9ded8;box-shadow:0 12px 24px #20231c25}
+.site-header--shared-compact .mdhq-search-inline input{flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid #d9ded8;background:#fff;color:#26322d;font-size:16px}
+.site-header--shared-compact .mdhq-search-inline button{display:grid;place-items:center;min-width:44px;min-height:44px;color:#fff;background:#293830;border:0}
+@media(min-width:1101px){
+ .site-header.site-header--shared-compact .header-top{grid-template-columns:minmax(132px,1fr) auto minmax(123px,1fr);grid-template-areas:"brand nav actions";gap:clamp(8px,1vw,18px)}
+ .site-header--shared-compact .mdhq-desktop-nav{gap:clamp(8px,1vw,20px)}
+ .site-header--shared-compact .mdhq-quick-actions>.mdhq-menu-button{display:none}
+}
+@media(max-width:650px){
+ .site-header.site-header--shared-compact .header-top{height:50px}
+ .site-header--shared-compact :is(.brand,.brand img){width:clamp(98px,28vw,116px)}
+}
+@media(max-width:365px){.site-header--shared-compact .mdhq-menu-word{display:none}}
+
+/* Keep the catalogue grid within the window at mid-size desktop widths. */
+@media(min-width:801px) and (max-width:1233px){
+ .catalog-page .catalog-layout{left:0;padding-inline:16px}
+}
+
+/* On home, switching headers must not shift the scroll-driven layout. */
+.site-header.site-header--home-docked{position:fixed;inset:0 0 auto;width:100%}
+
+/* Let the About story lead directly into the shared film. */
+.mdhq-about .mdhq-about-intro{text-align:center;padding-block:clamp(35px,5vw,70px) clamp(30px,4vw,55px)}
+.mdhq-about-intro nav{font-size:.82rem;color:var(--muted)}
+.mdhq-about-intro nav a{text-underline-offset:3px;text-decoration:underline}
+.mdhq-about-intro h1{font-size:clamp(2.4rem,5.5vw,5.25rem);line-height:1.02;margin:.28em 0}
+.mdhq-about .mdhq-about-intro>p{max-width:39rem;margin-inline:auto;color:var(--muted);line-height:1.6;text-wrap:pretty}
+.mdhq-about .mdhq-film{padding-top:0}
+.mdhq-about .mdhq-film-copy{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mdhq-about-links{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.8rem 1.3rem;padding-block:clamp(34px,6vw,78px)}

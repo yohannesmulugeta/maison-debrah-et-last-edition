@@ -1,6 +1,10 @@
-import ShowroomHQ from './ShowroomHQ'
+import ShowroomHQ, { ShowroomFilms } from './ShowroomHQ'
+import './showroom-editorial.css'
+import './maison-editorial-v2.css'
+import { showroomPhoto, photoMeta } from './OriginalMedia'
+import { MaterialsPreview } from './MaterialsPreview'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { categories, categoryName, productCategory, productsInCategory, topCategories, type Product } from './data/catalog'
 import { collectionShowroomScenes, homeShowroomScenes } from './data/projectImages'
 import siteData from './data/site.json'
@@ -10,6 +14,8 @@ import { hasPhoneCharacters, isValidPhone } from './phone'
 
 const ETHIOPIA_CONTACT = siteData.contact
 const HOME_CONTENT = siteData.home
+const mediaHero = homeShowroomScenes.map((scene,index) => index === 1
+ ? {...scene, label:'Living', alt:photoMeta['living-wide'].alt} : scene)
 const GENERAL_WHATSAPP_MESSAGE = 'Hello Maison Debrah Ethiopia,\n\nI would like to learn more about your collection. Could you please assist me?\n\nThank you.'
 const PHONE_ERROR = 'Enter 7–15 digits. Only spaces and a leading + are allowed.'
 const whatsappUrl = (message: string) => `https://wa.me/${ETHIOPIA_CONTACT.whatsappRaw}?text=${encodeURIComponent(message)}`
@@ -30,7 +36,7 @@ const CART_STORAGE_KEY = `maison-debrah-cart:${import.meta.env.BASE_URL}`
 const SHOWROOM_LOGO_DOCK_DISTANCE = 220
 const showroomStoryCopy = [
   { title: HOME_CONTENT.heroTitle, description: HOME_CONTENT.heroDescription },
-  { title: 'Notice the details', description: 'Take in the table, chairs and chandelier in a finished setting.' },
+  { title: 'Notice the details', description: 'See the curved sofa, sculptural mirrors and chandelier together.' },
   { title: 'At the reception', description: 'See the reception desks and lighting inside the Maison Debrah showroom.' },
   { title: 'Explore the spaces', description: 'See seating, tables and lighting together in the Maison Debrah showroom.' },
 ] as const
@@ -62,7 +68,6 @@ const menuGroups = [
       ['Coffee tables', 'salontafels'],
       ['Side tables', 'bijzettafels'],
       ['Console tables', 'consoletafels'],
-      ['Reception desks', 'balietafels'],
       ['Desks', 'bureaus'],
       ['Chests & bedside tables', 'commodes-nachtkastjes'],
       ['Sideboards', 'dressoires'],
@@ -78,7 +83,6 @@ const menuGroups = [
     to: '/collection/verlichting',
     items: [
       ['Pendants & chandeliers', 'hanglampen-kroonluchters'],
-      ['Ceiling lights', 'plafonnieres'],
       ['Table lamps', 'tafellampen'],
       ['Wall lamps', 'wandlampen'],
       ['Floor lamps', 'staande-lampen'],
@@ -89,7 +93,6 @@ const menuGroups = [
     to: '/collection/decoratie',
     items: [
       ['Mirrors', 'spiegels'],
-      ['Wall decoration', 'wanddecoratie'],
       ['Vases & planters', 'vazen-en-plantenbakken'],
     ].map(([label, slug]) => ({ label, to: `/collection/${slug}` })),
   },
@@ -122,18 +125,21 @@ function DesktopMenu({
   group,
   openMenu,
   setOpenMenu,
+  onHoverMenu,
 }: {
   group: (typeof menuGroups)[number]
   openMenu: string | null
   setOpenMenu: (value: string | null) => void
+  onHoverMenu?: (value: string | null) => void
 }) {
   const image = megaMenuImages[group.label]
+  const hover = onHoverMenu ?? setOpenMenu
   return (
     <div
       className={`nav-menu ${image ? 'nav-menu--mega' : 'nav-menu--simple'}`}
       data-open={openMenu === group.label}
-      onMouseEnter={() => setOpenMenu(group.label)}
-      onMouseLeave={() => setOpenMenu(null)}
+      onMouseEnter={() => hover(group.label)}
+      onMouseLeave={() => hover(null)}
       onFocus={() => setOpenMenu(group.label)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpenMenu(null)
@@ -245,7 +251,35 @@ function ProductImage({ src, alt, className = '' }: { src?: string; alt: string;
   return <img className={className} src={asset(src)} alt={alt} loading="lazy" onError={() => setFailedSrc(src)} />
 }
 
-function Header({ count }: { count: number }) {
+function Header({ count }: { count:number }) {
+  const {pathname,search}=useLocation()
+  const [homeDocked,setHomeDocked]=useState(false)
+  useLayoutEffect(()=>{
+    if(pathname!=='/')return
+    let frame=0
+    const sync=()=>{
+      const section=document.getElementById('collection-paths')
+      setHomeDocked(!!section && section.getBoundingClientRect().top<=Math.min(180,window.innerHeight*.24))
+    }
+    const queue=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(sync)}
+    queue()
+    window.addEventListener('scroll',queue,{passive:true})
+    window.addEventListener('resize',queue)
+    window.addEventListener('load',queue)
+    const layout=new ResizeObserver(queue)
+    layout.observe(document.body)
+    return ()=>{
+      cancelAnimationFrame(frame);layout.disconnect()
+      window.removeEventListener('scroll',queue)
+      window.removeEventListener('resize',queue)
+      window.removeEventListener('load',queue)
+    }
+  },[pathname])
+  if(pathname==='/' && !homeDocked)return <HomeHeader count={count}/>
+  return <CompactHeader key={pathname+search} count={count} homeDocked={pathname==='/'} />
+}
+
+function HomeHeader({ count }: { count: number }) {
   const [open, setOpen] = useState(false)
   const [openMenu, setOpenMenu] = useState<string | null>(null)
   const [isScrolled, setIsScrolled] = useState(false)
@@ -405,6 +439,127 @@ function Header({ count }: { count: number }) {
   )
 }
 
+
+function CompactHeader({ count, homeDocked }: { count: number; homeDocked: boolean }) {
+  const [panel,setPanel]=useState<'menu'|'search'|null>(null)
+  const [openMenu,setOpenMenu]=useState<string|null>(null)
+  const hoverTimer=useRef<number|undefined>(undefined)
+  const headerRef=useRef<HTMLElement>(null)
+  const searchToggle=useRef<HTMLButtonElement>(null)
+  const menuToggle=useRef<HTMLButtonElement>(null)
+  const searchInput=useRef<HTMLInputElement>(null)
+  const navigate=useNavigate()
+  const location=useLocation()
+  const showroom=/^\/projects\/?$/.test(location.pathname)
+  function setDesktopMenu(value:string|null){
+    window.clearTimeout(hoverTimer.current)
+    hoverTimer.current=undefined
+    setOpenMenu(value)
+  }
+  function hoverCompactMenu(value:string|null){
+    window.clearTimeout(hoverTimer.current)
+    if(!openMenu || value===openMenu){setDesktopMenu(value);return}
+    hoverTimer.current=window.setTimeout(()=>setDesktopMenu(value),value ? 140 : 200)
+  }
+  function dismiss(){
+    setPanel(null)
+    setDesktopMenu(null)
+  }
+  useEffect(()=>()=>{
+    window.clearTimeout(hoverTimer.current)
+  },[])
+  useEffect(()=>{
+    if(panel==='search') searchInput.current?.focus()
+    function outside(e:PointerEvent){
+      if(e.target instanceof Node && !headerRef.current?.contains(e.target)){
+        window.clearTimeout(hoverTimer.current)
+        setPanel(null);setOpenMenu(null)
+      }
+    }
+    function escape(e:KeyboardEvent){
+      if(e.key!=='Escape'||!panel) return
+      setPanel(null)
+      if(panel==='search') searchToggle.current?.focus()
+      else menuToggle.current?.focus()
+    }
+    const desktop=window.matchMedia('(min-width: 1101px)')
+    function resize(){if(desktop.matches)setPanel(v=>v==='menu'?null:v)}
+    desktop.addEventListener('change',resize)
+    document.addEventListener('pointerdown',outside)
+    document.addEventListener('keydown',escape)
+    return ()=>{
+      desktop.removeEventListener('change',resize)
+      document.removeEventListener('pointerdown',outside)
+      document.removeEventListener('keydown',escape)
+    }
+  },[panel])
+  const search=(e:React.FormEvent<HTMLFormElement>)=>{
+    e.preventDefault()
+    const q=String(new FormData(e.currentTarget).get('q')??'').trim()
+    dismiss();navigate(q ? '/shop?q='+encodeURIComponent(q) : '/shop')
+  }
+  const links=<>
+    <Link to="/">Home</Link>
+    {menuGroups.map(group=><details key={group.label}>
+      <summary>{group.label}</summary>
+      <Link to={group.to}>View all {group.label.toLowerCase()}</Link>
+      {group.items.map(item=><Link to={item.to} key={group.label+'-'+item.to}>{item.label}</Link>)}
+    </details>)}
+    <Link to="/professionals">For Professionals</Link>
+    <a href={brochureUrl} target="_blank" rel="noreferrer">Brochure</a>
+    <Link to="/contact">Addis Ababa Showroom</Link>
+    <Link to="/cart">Inquiry Cart ({count})</Link>
+  </>
+  return <>
+    <a className="skip-link" href="#main-content" onClick={e=>{
+      e.preventDefault()
+      const main=document.getElementById('main-content')
+      if(main){main.tabIndex=-1;main.focus({preventScroll:true});main.scrollIntoView()}
+    }}>Skip to content</a>
+    <header ref={headerRef} className={'site-header site-header--showroom site-header--shared-compact'+(homeDocked?' site-header--home-docked':'')}
+      onBlur={e=>{if(panel && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) dismiss()}}>
+      <div className="header-top">
+        <Link className="brand" to="/" onClick={dismiss} aria-label="Maison Debrah Ethiopia home"><img src={reference('MAISON_DEBRAH_LOGO_POS_RGB.svg')} alt="Maison Debrah Ethiopia" width="1300" height="360" /></Link>
+        <nav className="desktop-nav mdhq-desktop-nav" aria-label="Main navigation" onMouseEnter={()=>{if(panel==='search')setPanel(null)}} onClick={event=>{if((event.target as Element).closest('a'))dismiss()}}>
+          <NavLink to="/" end>Home</NavLink>
+          {menuGroups.slice(0,5).map(group=><DesktopMenu group={group} openMenu={openMenu} setOpenMenu={setDesktopMenu} onHoverMenu={hoverCompactMenu} key={group.label}/>)}
+          <NavLink to="/professionals">Trade</NavLink>
+          <a href={brochureUrl} target="_blank" rel="noreferrer">Brochure</a>
+          <DesktopMenu group={menuGroups[5]} openMenu={openMenu} setOpenMenu={setDesktopMenu} onHoverMenu={hoverCompactMenu}/>
+        </nav>
+        <div className="header-actions mdhq-quick-actions">
+          <button type="button" ref={searchToggle} aria-label="Search" title="Search collection" aria-expanded={panel==='search'} aria-controls={panel==='search'?'shared-site-search':undefined} onClick={()=>{setDesktopMenu(null);setPanel(panel==='search'?null:'search')}}><Icon name="search"/></button>
+          <Link to="/contact" onClick={dismiss} aria-label="Contact showroom" title="Contact showroom"><Icon name="message"/></Link>
+          <Link to="/cart" onClick={dismiss} aria-label={'Cart, '+count+' items'} title="Inquiry Cart"><Icon name="cart"/>{count>0 && <span className="cart-count">{count}</span>}</Link>
+          <button type="button" ref={menuToggle} className="mdhq-menu-button" aria-label="Menu" aria-expanded={panel==='menu'} aria-controls={panel==='menu'?'shared-site-menu':undefined}
+            onClick={()=>{setDesktopMenu(null);setPanel(panel==='menu'?null:'menu')}}>
+            <span className="mdhq-menu-word">Menu</span><span aria-hidden="true" className="mdhq-menu-lines"><i></i><i></i></span>
+          </button>
+        </div>
+      </div>
+      {panel==='search' && <div className="mdhq-panel-shell mdhq-search-shell" id="shared-site-search">
+        <form className="mdhq-search-inline" role="search" onSubmit={search}>
+          <input ref={searchInput} name="q" type="search" placeholder="Search the collection" aria-label="Search the collection"/>
+          <button type="submit" aria-label="Submit collection search"><Icon name="search"/></button>
+        </form>
+      </div>}
+      {panel==='menu' && <div className="mdhq-panel-shell">
+        <nav id="shared-site-menu" className="mdhq-menu-panel" aria-label="Site navigation" onClick={e=>{if((e.target as Element).closest('a'))dismiss()}}>
+          <div className="mdhq-panel-head"><strong>Explore Maison Debrah</strong><button type="button" onClick={()=>{dismiss();menuToggle.current?.focus()}} aria-label="Close menu">&#215;</button></div>
+          {showroom && <div className="mdhq-room-shortcuts" aria-label="Jump to a showroom chapter">{['Living','Dining','Bedroom','Materials'].map(room=>
+            <button key={room} type="button" onClick={()=>{
+              dismiss()
+              const target=document.getElementById('mdhq-'+room.toLowerCase())
+              target?.focus({preventScroll:true})
+              target?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+            }}>{room}</button>)}</div>}
+          <div className="mdhq-full-menu">{links}</div>
+        </nav>
+      </div>}
+    </header>
+  </>
+}
+
 function Footer() {
   return (
     <footer className="site-footer">
@@ -548,13 +703,128 @@ const chairImages: Record<string, string> = {
   elowen: 'ADC200451-400x400.jpg',
 }
 
+function HomeProductRail({ products, tables=false }: { products: Product[]; tables?:boolean }) {
+  const track=useRef<HTMLDivElement>(null)
+  const seeded=useRef(false)
+  const heading=tables?'md-tables-title':'md-chair-title'
+  const [inView,setInView]=useState(false)
+  const hovering=useRef(false)
+  const drag=useRef<{id:number; x:number; left:number; moved:boolean}|null>(null)
+  const suppressClick=useRef(0)
+  const [manual,setManual]=useState(false)
+  const [reduced,setReduced]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [position,setPosition]=useState({ canMove:false, start:true, end:true })
+  const update=()=>{
+    const el=track.current
+    if(!el)return
+    const max=el.scrollWidth-el.clientWidth
+    const next={canMove:max>4,start:el.scrollLeft<4,end:max-el.scrollLeft<4}
+    setPosition(old=>old.canMove===next.canMove&&old.start===next.start&&old.end===next.end?old:next)
+  }
+  const move=(direction:number)=>{
+    const el=track.current
+    if(!el)return
+    const first=el.children[0] as HTMLElement|undefined
+    const second=el.children[1] as HTMLElement|undefined
+    if(!first||!second)return
+    const stride=second.offsetLeft-first.offsetLeft
+    setManual(true)
+    el.scrollBy({left:direction*stride,behavior:reduced?'auto':'smooth'})
+  }
+  useEffect(()=>{
+    const el=track.current
+    if(!el)return
+    const sizeChanged=()=>{
+      if(tables && !seeded.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && el.scrollWidth>el.clientWidth+4){
+        el.scrollLeft=el.scrollWidth-el.clientWidth
+        seeded.current=true
+      }
+      update()
+    }
+    const observer=new IntersectionObserver(([entry])=>{setInView(entry.intersectionRatio>=.55)},{threshold:.55})
+    observer.observe(el)
+    const resize=new ResizeObserver(sizeChanged)
+    resize.observe(el)
+    const motion=window.matchMedia('(prefers-reduced-motion: reduce)')
+    const changed=()=>setReduced(motion.matches)
+    motion.addEventListener('change',changed)
+    sizeChanged()
+    return ()=>{observer.disconnect();resize.disconnect();motion.removeEventListener('change',changed)}
+  },[products.length,tables])
+  useEffect(()=>{
+    const el=track.current
+    if(!el||!inView||manual||reduced||!position.canMove||(tables?position.start:position.end))return
+    let frame=0
+    let previous=0
+    let target=el.scrollLeft
+    const glide=(now:number)=>{
+      const dt=previous?Math.min(now-previous,36):0
+      previous=now
+      if(hovering.current||el.contains(document.activeElement)||document.hidden||drag.current){
+        target=el.scrollLeft
+      }else{
+        target=Math.max(0,Math.min(el.scrollWidth-el.clientWidth,target+dt*(tables?-.041:.041)))
+        el.scrollLeft=target
+      }
+      frame=requestAnimationFrame(glide)
+    }
+    frame=requestAnimationFrame(glide)
+    return ()=>cancelAnimationFrame(frame)
+  },[inView,manual,reduced,position.canMove,position.start,position.end,tables])
+  const finishDrag=()=>{
+    if(drag.current?.moved)suppressClick.current=Date.now()+350
+    drag.current=null
+  }
+  return <section className={'reference-chairs md-chair-showcase'+(tables?' md-table-showcase':'')} aria-labelledby={heading}>
+    <div className="reference-section-heading">
+      {tables ? <div className="md-table-heading"><h2 id={heading}>Complete the Living Room</h2></div>
+        : <h2 id={heading}>{HOME_CONTENT.chairsTitle}</h2>}
+      {tables ? <div className="md-table-collection-links"><Link to="/collection/salontafels">Coffee tables</Link><Link to="/collection/bijzettafels">Side tables</Link></div>
+        : <Link to="/collection/fauteuils-statement-stoelen">View all armchairs <span aria-hidden="true">→</span></Link>}
+    </div>
+    <div className="reference-chair-grid md-chair-track" ref={track} role="group" tabIndex={0} aria-label={tables?'Featured coffee and side tables':'Featured chairs'}
+      onScroll={update} onPointerEnter={event=>{hovering.current=event.pointerType==='mouse'}} onPointerLeave={()=>{hovering.current=false;if(!drag.current?.moved)drag.current=null}}
+      onPointerDown={event=>{
+        if(event.pointerType!=='mouse'){setManual(true);return}
+        if(event.button!==0)return
+        drag.current={id:event.pointerId,x:event.clientX,left:event.currentTarget.scrollLeft,moved:false}
+      }}
+      onPointerMove={event=>{
+        const d=drag.current
+        if(!d||d.id!==event.pointerId)return
+        const delta=event.clientX-d.x
+        if(!d.moved&&Math.abs(delta)<7)return
+        if(!d.moved){
+          d.moved=true
+          event.currentTarget.setPointerCapture(event.pointerId)
+          setManual(true)
+        }
+        event.currentTarget.scrollLeft=d.left-delta
+      }}
+      onPointerUp={finishDrag} onPointerCancel={finishDrag} onLostPointerCapture={finishDrag}
+      onDragStart={event=>event.preventDefault()}
+      onClickCapture={event=>{if(Date.now()<suppressClick.current){event.preventDefault();event.stopPropagation()}}}
+      onWheel={event=>{if(Math.abs(event.deltaX)>3||event.shiftKey)setManual(true)}}
+      onKeyDown={event=>{
+        if(event.target!==event.currentTarget||!['ArrowLeft','ArrowRight'].includes(event.key))return
+        event.preventDefault()
+        move(event.key==='ArrowLeft'?-1:1)
+      }}>
+      {products.map(product=><ProductCard key={product.id} product={tables && product.name===product.name.toLowerCase()?{...product,name:product.name.charAt(0).toUpperCase()+product.name.slice(1)}:product} image={!tables && chairImages[product.slug]?reference(chairImages[product.slug]):undefined} promo />)}
+    </div>
+  </section>
+}
+
 function Home({ products }: { products: Product[] }) {
   const featured = ['caslen', 'ravlen', 'savel', 'marenza', 'orvella', 'vin-gris', 'chasson', 'arvis-2']
     .map((slug) => products.find((item) => item.slug === slug))
     .filter((item): item is Product => Boolean(item))
-  const chairs = ['falion', 'aloura', 'avelisse', 'cerlin', 'elowen']
+  const chairs = ['falion', 'aloura', 'avelisse', 'cerlin', 'elowen', 'avalon', 'overture', 'pestor', 'javrel', 'rexor']
     .map((slug) => products.find((item) => item.slug === slug))
     .filter((item): item is Product => Boolean(item))
+  const tables=['virex','liora','maui','sylor','elvior','haven','turin','carte','solan']
+    .map(slug=>products.find(product=>product.slug===slug && Boolean(product.images[0]?.src)))
+    .filter((product): product is Product=>Boolean(product))
   const [activeSceneIndex, setActiveSceneIndex] = useState(0)
   const [isHovered, setIsHovered] = useState(false)
   const [hasFocus, setHasFocus] = useState(false)
@@ -566,7 +836,7 @@ function Home({ products }: { products: Product[] }) {
   const [showSceneCopy, setShowSceneCopy] = useState(false)
   const storyRef = useRef<HTMLDivElement>(null)
   const heroRef = useRef<HTMLElement>(null)
-  const activeScene = homeShowroomScenes[activeSceneIndex]
+  const activeScene = mediaHero[activeSceneIndex]
   const activeStoryCopy = showroomStoryCopy[activeSceneIndex] ?? showroomStoryCopy[0]
   const storyHeading = isScrollStory ? activeStoryCopy.title : HOME_CONTENT.heroTitle
   const autoPaused = isScrollStory || isManuallyPaused || (!playThroughInteraction && (isHovered || hasFocus || prefersReducedMotion))
@@ -697,14 +967,14 @@ function Home({ products }: { products: Product[] }) {
         }}
       >
         <div className="showroom-hero-track">
-          {homeShowroomScenes.map((scene, index) => (
+          {mediaHero.map((scene, index) => (
             <picture
               className="showroom-hero-slide"
               key={scene.name}
               aria-hidden={index !== activeSceneIndex}
             >
-              <source media="(max-width: 800px)" srcSet={asset(`/images/projects/${scene.name}-1600.webp`)} />
-              <img src={asset(`/images/projects/${scene.name}-${scene.desktopSize}.webp`)} alt={scene.alt} loading={isScrollStory || index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : undefined} />
+              {index !== 1 && <source media="(max-width: 800px)" srcSet={asset(`/images/projects/${scene.name}-1600.webp`)} />}
+              <img {...(index === 1 ? showroomPhoto('living-wide','(orientation: portrait) 1150px, 100vw') : {src:asset(`/images/projects/${scene.name}-${scene.desktopSize}.webp`)})} alt={scene.alt} loading={isScrollStory || index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : undefined} />
             </picture>
           ))}
         </div>
@@ -805,17 +1075,8 @@ function Home({ products }: { products: Product[] }) {
           </Link>
         </div>
       </section>
-      <section className="reference-chairs">
-        <div className="reference-section-heading">
-          <h2>{HOME_CONTENT.chairsTitle}</h2>
-          <Link to="/collection/fauteuils-statement-stoelen">View all armchairs &gt;&gt;&gt;</Link>
-        </div>
-        <div className="reference-chair-grid">
-          {chairs.map((product) => (
-            <ProductCard key={product.id} product={product} image={reference(chairImages[product.slug])} promo />
-          ))}
-        </div>
-      </section>
+      <HomeProductRail products={chairs} />
+      <HomeProductRail products={tables} tables />
       <section className="reference-callouts">
         <Link
           to="/projects"
@@ -842,13 +1103,17 @@ function CollectionHero({ slug }: { slug?: string }) {
   const category = categories.find((item) => item.slug === slug)
   const parent = topCategories.find((item) => item.id === category?.parent)
   const scene = collectionShowroomScenes[slug || 'all'] || collectionShowroomScenes[parent?.slug || 'all'] || collectionShowroomScenes.all
+  const desktopImage = asset('/images/projects/'+scene.image+'-1600.webp')
+  const hasXLImage = ['page-04-dining-area','page-24-room-4'].includes(scene.image)
   const title = slug ? categoryName(slug) : 'Furniture & interiors'
 
   return (
     <header className="collection-hero">
       <picture className="collection-hero-media">
-        <source media="(max-width: 800px)" srcSet={asset(`/images/projects/${scene.image}-640.webp`)} />
-        <img src={asset(`/images/projects/${scene.image}-1600.webp`)} alt={scene.alt} fetchPriority="high" />
+        <img src={desktopImage}
+          srcSet={hasXLImage ? desktopImage+' 1600w, '+asset('/images/projects/'+scene.image+'-2400.webp')+' 2400w' : undefined}
+          sizes={hasXLImage ? '(orientation: portrait) max(100vw, 145svh), 100vw' : undefined}
+          alt={scene.alt} fetchPriority="high" />
       </picture>
       <nav className="collection-hero-breadcrumbs" aria-label="Breadcrumb">
         <Link to="/">Home</Link><span aria-hidden="true">/</span>
@@ -858,6 +1123,11 @@ function CollectionHero({ slug }: { slug?: string }) {
         <span>Inside our showroom</span>
         <h1>{title}</h1>
         <p>{scene.description}</p>
+        <button className="collection-hero-jump" type="button" onClick={()=>{
+          const results=document.getElementById('collection-results')
+          results?.focus({preventScroll:true})
+          results?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+        }}>Browse products <span aria-hidden="true">↓</span></button>
       </div>
     </header>
   )
@@ -965,7 +1235,7 @@ function Catalog({
             </div>
           </div>
         </aside>
-        <div className="catalog-main">
+        <div className="catalog-main" id="collection-results" tabIndex={-1}>
           <div className="catalog-tools">
             <label className="sort-control">
               <span className="visually-hidden">Sort collection</span>
@@ -1142,18 +1412,18 @@ function ProductDetails({
 
 function About() {
   return (
-    <StandardPage title="About Maison Debrah Ethiopia" image="maison-1.jpg">
-      <h2>Curating extraordinary spaces in Ethiopia</h2>
-      <p>
-        Maison Debrah Ethiopia brings world-class European furniture design, architectural lighting, and bespoke interior finishes directly to Addis Ababa.
-      </p>
-      <p>
-        From prestigious residential villas and penthouses to boutique hospitality destinations, our pieces merge timeless craftsmanship with contemporary distinction.
-      </p>
-      <Link className="reference-button" to="/shop">
-        Explore the collection
-      </Link>
-    </StandardPage>
+    <main id="main-content" className="mdhq mdhq-about">
+      <header className="mdhq-about-intro mdhq-wrap">
+        <nav aria-label="Breadcrumb"><Link to="/">Home</Link> / <span aria-current="page">About us</span></nav>
+        <h1>About Maison Debrah Ethiopia</h1>
+        <p>Our Addis Ababa showroom brings furniture, lighting and interior finishes together in complete rooms, so you can see how the pieces work together.</p>
+      </header>
+      <ShowroomFilms />
+      <div className="mdhq-about-links mdhq-wrap">
+        <Link className="reference-button" to="/shop">Explore the collection</Link>
+        <Link className="mdhq-link" to="/contact">Visit the showroom <span aria-hidden="true">↗</span></Link>
+      </div>
+    </main>
   )
 }
 
@@ -1290,6 +1560,7 @@ function BusinessPage() {
         <div><span>02</span><h3>Explore the collection</h3><p>Browse furniture, lighting, and décor and include product names or codes in your request.</p></div>
         <div><span>03</span><h3>Speak with our team</h3><p>Our team can confirm relevant product details and discuss your enquiry directly.</p></div>
       </div>
+      <MaterialsPreview />
       <section id="business-inquiry" className="business-inquiry">
         <h2>Business enquiry</h2>
         <p>Tell us about your organization and project. We will use these details to respond to your request.</p>
@@ -1669,7 +1940,109 @@ function CheckoutPage() {
   )
 }
 
+function MaisonFAQ() {
+  const groups = [
+    {id:'quotes',label:'Products & quotes',questions:[
+      {title:'How do I request a quote?',answer:<>Add the pieces you want to your inquiry cart. Include the quantity and preferred finish, then follow the available send option. Our Addis Ababa team will confirm price, availability and delivery options.</>,to:'/cart',link:'Open inquiry cart'},
+      {title:'Does adding a piece to the cart place an order?',answer:<>No. The cart is an inquiry list, not a purchase or stock reservation. If the site opens a WhatsApp or email draft, send it in that app to complete the inquiry.</>,to:'/shop',link:'Browse the collection'},
+      {title:'Can I ask for a quote without signing in?',answer:<>Yes. You can contact the showroom on WhatsApp or by email without signing in to the website. Include the product name or code and the quantity you need.</>,to:'/contact',link:'Contact the showroom'},
+      {title:'Can I check dimensions or request a finish?',answer:<>Yes. Send the product name or code, the size you need and your preferred finish. The team can confirm what is available for that piece.</>,to:'/contact',link:'Ask the showroom'},
+    ]},
+    {id:'delivery',label:'Delivery & after-sales',questions:[
+      {title:'How are delivery costs and timing confirmed?',answer:<>Share your delivery area and product list. Tell us about stairs, lifts or narrow entrances. Ask the team to confirm charges and timing before you finalize your order.</>,to:'/shipping',link:'Delivery & logistics'},
+      {title:'How do I follow up on a quote or an order?',answer:<>Reply to the original email or WhatsApp thread if you have it. Include your name and quote or order reference so the team can identify the request.</>,to:'/customer-service',link:'Get help with a quote or order'},
+      {title:'What if I need to change an order or ask about a return?',answer:<>Contact customer service with your order reference and the item name. For an issue after delivery, photos can help. Check the custom order and returns page and ask the team how it applies to your order.</>,to:'/returns',link:'Custom orders & returns'},
+    ]},
+    {id:'showroom',label:'Showroom & design',questions:[
+      {title:'Where is the showroom and when can I visit?',answer:<>{ETHIOPIA_CONTACT.showroom}. {ETHIOPIA_CONTACT.hoursWeekday}; {ETHIOPIA_CONTACT.hoursSaturday}; {ETHIOPIA_CONTACT.hoursSunday}. Contact the showroom to arrange an appointment.</>,to:'/contact',link:'Showroom & inquiries'},
+      {title:'Can I get a catalogue?',answer:<>Yes. Use the catalogue request page to tell the team whether you are interested in furniture, lighting, decoration or a specific room.</>,to:'/catalogue-request',link:'Request the catalogue'},
+      {title:'What should I prepare for a design consultation?',answer:<>Bring a room plan or a few photos, approximate dimensions and examples of pieces you like. Let the team know if it is a residential, hospitality or trade project.</>,to:'/design-consult',link:'Request a design consultation'},
+    ]},
+  ]
+  return <main id="main-content" className="md-concierge md-faq">
+    <div className="md-concierge-wrap">
+      <header className="md-concierge-head">
+        <nav aria-label="Breadcrumb"><Link to="/">Home</Link><span aria-hidden="true"> / </span><span aria-current="page">Frequently asked questions</span></nav>
+        <h1>Frequently asked questions</h1>
+        <p>Find out how quotes, delivery and showroom visits work.</p>
+      </header>
+      <div className="md-concierge-grid">
+        <div className="md-faq-list">
+          {groups.map(group=><section key={group.id} aria-labelledby={'faq-'+group.id}>
+            <h2 id={'faq-'+group.id}>{group.label}</h2>
+            <div className="md-concierge-topics">{group.questions.map(q=>
+              <details key={q.title} name={'faq-'+group.id}>
+                <summary><span>{q.title}</span><span aria-hidden="true" className="md-concierge-plus"/></summary>
+                <div><p>{q.answer}</p><Link to={q.to}>{q.link} <span aria-hidden="true">→</span></Link></div>
+              </details>)}</div>
+          </section>)}
+        </div>
+        <aside className="md-concierge-visit" aria-labelledby="faq-contact">
+          <p className="md-concierge-eyebrow">Maison Debrah Ethiopia</p>
+          <h2 id="faq-contact">Still need help?</h2>
+          <p>For a product inquiry, include the product code. If it’s about an existing order, have your order reference ready.</p>
+          <Link to="/customer-service">Customer service <span aria-hidden="true">→</span></Link>
+          <a href={whatsappUrl(GENERAL_WHATSAPP_MESSAGE)} target="_blank" rel="noreferrer">WhatsApp the showroom <span aria-hidden="true">↗</span></a>
+        </aside>
+      </div>
+    </div>
+  </main>
+}
+
+function CustomerService() {
+  const chat=whatsappUrl('Hello Maison Debrah Ethiopia, could you please help me with a customer service enquiry?')
+  return <main id="main-content" className="md-concierge">
+    <div className="md-concierge-wrap">
+      <header className="md-concierge-head">
+        <nav aria-label="Breadcrumb"><Link to="/">Home</Link><span aria-hidden="true"> / </span><span aria-current="page">Customer service</span></nav>
+        <h1>Customer service</h1>
+        <p>Get help with a quote, an order, or a visit to our Addis Ababa showroom.</p>
+        <div className="md-concierge-contact" aria-label="Direct contact">
+          <a className="md-concierge-primary" href={chat} target="_blank" rel="noreferrer"><Icon name="whatsapp-outline"/> WhatsApp the showroom</a>
+          <a className="md-concierge-phone" href={'tel:+'+ETHIOPIA_CONTACT.whatsappRaw}>Call {ETHIOPIA_CONTACT.phone}</a>
+        </div>
+      </header>
+      <div className="md-concierge-grid">
+        <section aria-labelledby="concierge-help">
+          <h2 id="concierge-help">How can we help?</h2>
+          <div className="md-concierge-topics">
+            <details name="maison-help" open>
+              <summary><span>Products &amp; quotes</span><span aria-hidden="true" className="md-concierge-plus"/></summary>
+              <div><p>Send the product name or code, quantity and preferred finish. We can confirm dimensions, availability, pricing and lead time.</p>
+              <a href={emailUrl(ETHIOPIA_CONTACT.salesEmail,'Product enquiry','')}>Email sales <span aria-hidden="true">↗</span></a><Link to="/cart">Open inquiry cart <span aria-hidden="true">→</span></Link></div>
+            </details>
+            <details name="maison-help">
+              <summary><span>Delivery &amp; orders</span><span aria-hidden="true" className="md-concierge-plus"/></summary>
+              <div><p>Share your order reference and delivery area. Mention stairs, lifts or narrow access so we can advise before delivery.</p>
+              <Link to="/shipping">Delivery &amp; logistics <span aria-hidden="true">→</span></Link><Link to="/returns">Custom orders &amp; returns <span aria-hidden="true">→</span></Link></div>
+            </details>
+            <details name="maison-help">
+              <summary><span>After-sales &amp; general help</span><span aria-hidden="true" className="md-concierge-plus"/></summary>
+              <div><p>For appointments or questions after delivery, contact the showroom team. Include your order reference and any helpful photos.</p>
+              <a href={emailUrl(ETHIOPIA_CONTACT.email,'Customer service enquiry','')}>Email customer service <span aria-hidden="true">↗</span></a><Link to="/faq">Frequently asked questions <span aria-hidden="true">→</span></Link></div>
+            </details>
+          </div>
+        </section>
+        <aside className="md-concierge-visit" aria-labelledby="concierge-visit">
+          <p className="md-concierge-eyebrow">Bole / Addis Ababa</p>
+          <h2 id="concierge-visit">Visit the showroom</h2>
+          <p>{ETHIOPIA_CONTACT.showroom}</p>
+          <h3>Opening hours</h3>
+          <ul>{[ETHIOPIA_CONTACT.hoursWeekday,ETHIOPIA_CONTACT.hoursSaturday,ETHIOPIA_CONTACT.hoursSunday].map(hours=>{
+            const split=hours.indexOf(':')
+            return <li key={hours}><span>{hours.slice(0,split)}</span><strong>{hours.slice(split+1).trim()}</strong></li>
+          })}</ul>
+          <Link to="/contact">Showroom &amp; inquiries <span aria-hidden="true">→</span></Link>
+          <Link to="/projects">See inside the showroom <span aria-hidden="true">→</span></Link>
+        </aside>
+      </div>
+    </div>
+  </main>
+}
+
 function ReferenceContentPage({ type }: { type: string }) {
+  if(type==='customer-service')return <CustomerService/>
+  if(type==='faq')return <MaisonFAQ/>
   if (type in policyTitles) {
     const policyType = type as PolicyType
     return <StandardPage title={policyTitles[policyType]}><PolicyContent type={policyType} /></StandardPage>
@@ -1684,14 +2057,6 @@ function ReferenceContentPage({ type }: { type: string }) {
       title: 'Home interiors',
       image: '4.jpg',
       body: 'Tailored interior furnishing packages for private villas, penthouses, and residences throughout Ethiopia.',
-    },
-    'customer-service': {
-      title: 'Customer service',
-      body: `For general questions, contact ${ETHIOPIA_CONTACT.email}. For product details, pricing, and delivery inquiries, contact ${ETHIOPIA_CONTACT.salesEmail} or call ${ETHIOPIA_CONTACT.phone}.`,
-    },
-    faq: {
-      title: 'Frequently asked questions',
-      body: 'How do inquiries work? Add pieces to your inquiry list, then submit the website form or send a WhatsApp message. Our team can then confirm product details, availability, prices, and delivery options.',
     },
     'catalogue-request': {
       title: 'Request a catalogue',
@@ -1858,7 +2223,7 @@ export default function App() {
       {error ? (
         <main id="main-content" className="load-state">
           <h1>Collection unavailable</h1>
-          <p>The local catalogue could not be loaded.</p>
+          <p>The catalogue could not be loaded.</p>
           <button className="reference-button" onClick={() => window.location.reload()}>
             Try again
           </button>
@@ -1871,6 +2236,9 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home products={products} />} />
           <Route path="/shop" element={<Catalog products={products} addToCart={addToCart} />} />
+          <Route path="/collection/balietafels" element={<Navigate to="/collection/meubilair" replace />} />
+          <Route path="/collection/plafonnieres" element={<Navigate to="/collection/verlichting" replace />} />
+          <Route path="/collection/wanddecoratie" element={<Navigate to="/collection/decoratie" replace />} />
           <Route path="/collection/:slug" element={<Catalog products={products} addToCart={addToCart} />} />
           <Route path="/product/:slug" element={<ProductPage products={products} addToCart={addToCart} />} />
           <Route path="/cart" element={<CartPage products={products} cart={cart} setCart={setCart} />} />

@@ -10,6 +10,8 @@ export const projectGroups = [
     images: [
       { name: 'page-04-dining-area', alt: 'Showroom dining area with a sculptural table and chandelier' },
       { name: 'page-05-dining-area', alt: 'Showroom dining area beside a circular metal screen' },
+
+
     ],
   },
   {
@@ -17,6 +19,8 @@ export const projectGroups = [
     images: [
       { name: 'page-06-living-area', alt: 'Showroom living area with pale seating and pendant lights' },
       { name: 'page-07-living-area', alt: 'Showroom living area with sofas, shelving and marble floor' },
+
+
     ],
   },
   {
@@ -25,6 +29,7 @@ export const projectGroups = [
       { name: 'page-08-bedroom', alt: 'Showroom bedroom with a marble floor and glass partition' },
       { name: 'page-09-bedroom', alt: 'Showroom bedroom with a low bed and warm pendant lights' },
       { name: 'page-10-bedroom', alt: 'Showroom bedroom viewed toward a glass partition' },
+
     ],
   },
   {
@@ -164,3 +169,11 @@ export const collectionShowroomScenes: Record<string, CollectionShowroomScene> =
     description: 'Browse decorative pieces and discover how we style complete spaces.',
   },
 }
+
+export const showroomEditorial = [
+  {"name":"hawi-p09-curved-sofa-lounge","alt":"Addis Ababa showroom lounge with a curved sofa, mirrors and layered chandeliers","section":"Living","caption":"A room for gathering","detail":"A curved sofa and layered chandeliers frame the lounge.","native":true},
+  {"name":"hawi-p03-dining-room","alt":"Addis Ababa showroom dining table with curved ivory chairs between stone columns","section":"Dining","caption":"Around the table","detail":"Curved ivory chairs set against warm stone.","native":true},
+  {"name":"hawi-p11-ring-chandelier-dining","alt":"Addis Ababa showroom dining room under a layered ring chandelier","section":"Lighting","caption":"A softer glow","detail":"A ring chandelier lights the dining table.","native":true},
+  {"name":"hawi-p22-twin-chandelier-lounge","alt":"Addis Ababa showroom living area with facing sofas and twin chandeliers","section":"Living","caption":"In conversation","detail":"Facing sofas beneath a pair of chandeliers.","native":true},
+  {"name":"hawi-p18-curved-screen-bedroom","alt":"Addis Ababa showroom bedroom with a curved paneled screen behind the bed","section":"Bedroom","caption":"A quieter room","detail":"A curved screen frames the bed.","native":true},
+] as const
