@@ -711,7 +711,9 @@ function HomeProductRail({ products, tables=false }: { products: Product[]; tabl
   const hovering=useRef(false)
   const drag=useRef<{id:number; x:number; left:number; moved:boolean}|null>(null)
   const suppressClick=useRef(0)
-  const [manual,setManual]=useState(false)
+  const resumeAt=useRef(0)
+  const touchPointer=useRef<number|null>(null)
+  const deferGlide=()=>{resumeAt.current=performance.now()+1000}
   const [reduced,setReduced]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [position,setPosition]=useState({ canMove:false, start:true, end:true })
   const update=()=>{
@@ -728,7 +730,7 @@ function HomeProductRail({ products, tables=false }: { products: Product[]; tabl
     const second=el.children[1] as HTMLElement|undefined
     if(!first||!second)return
     const stride=second.offsetLeft-first.offsetLeft
-    setManual(true)
+    deferGlide()
     el.scrollBy({left:direction*stride,behavior:reduced?'auto':'smooth'})
   }
   useEffect(()=>{
@@ -753,14 +755,16 @@ function HomeProductRail({ products, tables=false }: { products: Product[]; tabl
   },[products.length,tables])
   useEffect(()=>{
     const el=track.current
-    if(!el||!inView||manual||reduced||!position.canMove||(tables?position.start:position.end))return
+    if(!el||!inView||reduced||!position.canMove||(tables?position.start:position.end))return
     let frame=0
     let previous=0
     let target=el.scrollLeft
     const glide=(now:number)=>{
       const dt=previous?Math.min(now-previous,36):0
       previous=now
-      if(hovering.current||el.contains(document.activeElement)||document.hidden||drag.current){
+      const active=document.activeElement
+      const keyboardFocus=active!==null && el.contains(active) && active.matches(':focus-visible')
+      if(hovering.current||keyboardFocus||document.hidden||drag.current||touchPointer.current!==null||now<resumeAt.current){
         target=el.scrollLeft
       }else{
         target=Math.max(0,Math.min(el.scrollWidth-el.clientWidth,target+dt*(tables?-.041:.041)))
@@ -770,9 +774,11 @@ function HomeProductRail({ products, tables=false }: { products: Product[]; tabl
     }
     frame=requestAnimationFrame(glide)
     return ()=>cancelAnimationFrame(frame)
-  },[inView,manual,reduced,position.canMove,position.start,position.end,tables])
-  const finishDrag=()=>{
-    if(drag.current?.moved)suppressClick.current=Date.now()+350
+  },[inView,reduced,position.canMove,position.start,position.end,tables])
+  const finishDrag=(event:React.PointerEvent<HTMLDivElement>)=>{
+    if(touchPointer.current===event.pointerId){touchPointer.current=null;deferGlide()}
+    if(drag.current?.id!==event.pointerId)return
+    if(drag.current.moved){suppressClick.current=Date.now()+350;deferGlide()}
     drag.current=null
   }
   return <section className={'reference-chairs md-chair-showcase'+(tables?' md-table-showcase':'')} aria-labelledby={heading}>
@@ -783,9 +789,11 @@ function HomeProductRail({ products, tables=false }: { products: Product[]; tabl
         : <Link to="/collection/fauteuils-statement-stoelen">View all armchairs <span aria-hidden="true">→</span></Link>}
     </div>
     <div className="reference-chair-grid md-chair-track" ref={track} role="group" tabIndex={0} aria-label={tables?'Featured coffee and side tables':'Featured chairs'}
-      onScroll={update} onPointerEnter={event=>{hovering.current=event.pointerType==='mouse'}} onPointerLeave={()=>{hovering.current=false;if(!drag.current?.moved)drag.current=null}}
+      onScroll={()=>{if(performance.now()<resumeAt.current)deferGlide();update()}}
+      onPointerEnter={event=>{if(event.pointerType==='mouse')hovering.current=true}}
+      onPointerLeave={event=>{if(event.pointerType==='mouse'){hovering.current=false;if(!drag.current?.moved)drag.current=null}}}
       onPointerDown={event=>{
-        if(event.pointerType!=='mouse'){setManual(true);return}
+        if(event.pointerType!=='mouse'){touchPointer.current=event.pointerId;deferGlide();return}
         if(event.button!==0)return
         drag.current={id:event.pointerId,x:event.clientX,left:event.currentTarget.scrollLeft,moved:false}
       }}
@@ -797,14 +805,14 @@ function HomeProductRail({ products, tables=false }: { products: Product[]; tabl
         if(!d.moved){
           d.moved=true
           event.currentTarget.setPointerCapture(event.pointerId)
-          setManual(true)
+          deferGlide()
         }
         event.currentTarget.scrollLeft=d.left-delta
       }}
       onPointerUp={finishDrag} onPointerCancel={finishDrag} onLostPointerCapture={finishDrag}
       onDragStart={event=>event.preventDefault()}
       onClickCapture={event=>{if(Date.now()<suppressClick.current){event.preventDefault();event.stopPropagation()}}}
-      onWheel={event=>{if(Math.abs(event.deltaX)>3||event.shiftKey)setManual(true)}}
+      onWheel={event=>{if(Math.abs(event.deltaX)>3||event.shiftKey)deferGlide()}}
       onKeyDown={event=>{
         if(event.target!==event.currentTarget||!['ArrowLeft','ArrowRight'].includes(event.key))return
         event.preventDefault()
