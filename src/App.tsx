@@ -1,3 +1,4 @@
+import { collectionKey, collectionPath } from './public-routes'
 import ShowroomHQ, { ShowroomFilms } from './ShowroomHQ'
 import './showroom-editorial.css'
 import './maison-editorial-v2.css'
@@ -5,7 +6,7 @@ import { showroomPhoto, photoMeta } from './OriginalMedia'
 import coverPhotos from './collection-cover-photos.json'
 import { MaterialsPreview } from './MaterialsPreview'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { categories, categoryName, productCategory, productsInCategory, topCategories, type Product } from './data/catalog'
 import { collectionShowroomScenes, homeShowroomScenes } from './data/projectImages'
 import siteData from './data/site.json'
@@ -60,7 +61,7 @@ function loadCart(): Cart {
 const menuGroups = [
   {
     label: 'Furniture',
-    to: '/collection/meubilair',
+    to: collectionPath('meubilair'),
     items: [
       ['Sofas & sectionals', 'banken-hoekbanken'],
       ['Armchairs & statement chairs', 'fauteuils-statement-stoelen'],
@@ -77,25 +78,25 @@ const menuGroups = [
       ['Beds & headboards', 'bedden-hoofdborden'],
       ['TV cabinets', 'tv-meubels'],
       ['Pedestals', 'pilaren'],
-    ].map(([label, slug]) => ({ label, to: `/collection/${slug}` })),
+    ].map(([label, slug]) => ({ label, to: collectionPath(slug) })),
   },
   {
     label: 'Lighting',
-    to: '/collection/verlichting',
+    to: collectionPath('verlichting'),
     items: [
       ['Pendants & chandeliers', 'hanglampen-kroonluchters'],
       ['Table lamps', 'tafellampen'],
       ['Wall lamps', 'wandlampen'],
       ['Floor lamps', 'staande-lampen'],
-    ].map(([label, slug]) => ({ label, to: `/collection/${slug}` })),
+    ].map(([label, slug]) => ({ label, to: collectionPath(slug) })),
   },
   {
     label: 'Decoration',
-    to: '/collection/decoratie',
+    to: collectionPath('decoratie'),
     items: [
       ['Mirrors', 'spiegels'],
       ['Vases & planters', 'vazen-en-plantenbakken'],
-    ].map(([label, slug]) => ({ label, to: `/collection/${slug}` })),
+    ].map(([label, slug]) => ({ label, to: collectionPath(slug) })),
   },
   {
     label: 'Projects',
@@ -576,13 +577,13 @@ function Footer() {
         </section>
         <section>
           <h2>Collection</h2>
-          <Link to="/collection/banken-hoekbanken">Sofas & sectionals</Link>
-          <Link to="/collection/fauteuils-statement-stoelen">Statement chairs</Link>
-          <Link to="/collection/verlichting">Lighting</Link>
-          <Link to="/collection/eetkamertafels">Dining tables</Link>
-          <Link to="/collection/dressoires">Cabinets & sideboards</Link>
-          <Link to="/collection/salontafels">Coffee tables</Link>
-          <Link to="/collection/bedden-hoofdborden">Beds</Link>
+          <Link to={collectionPath('banken-hoekbanken')}>Sofas & sectionals</Link>
+          <Link to={collectionPath('fauteuils-statement-stoelen')}>Statement chairs</Link>
+          <Link to={collectionPath('verlichting')}>Lighting</Link>
+          <Link to={collectionPath('eetkamertafels')}>Dining tables</Link>
+          <Link to={collectionPath('dressoires')}>Cabinets & sideboards</Link>
+          <Link to={collectionPath('salontafels')}>Coffee tables</Link>
+          <Link to={collectionPath('bedden-hoofdborden')}>Beds</Link>
         </section>
         <section>
           <h2>Direct Inquiries</h2>
@@ -657,7 +658,7 @@ function ProductCard({
     <article className="product-card catalog-card">
       <Link to={`/product/${product.slug}`} aria-label={product.name}>{picture}</Link>
       <div className="catalog-card-copy">
-        <Link className="product-category" to={`/collection/${product.categories[0]?.slug || 'meubilair'}`}>
+        <Link className="product-category" to={collectionPath(product.categories[0]?.slug || 'meubilair')}>
           {productCategory(product)}
         </Link>
         <h3>
@@ -786,8 +787,8 @@ function HomeProductRail({ products, tables=false }: { products: Product[]; tabl
     <div className="reference-section-heading">
       {tables ? <div className="md-table-heading"><h2 id={heading}>Complete the Living Room</h2></div>
         : <h2 id={heading}>{HOME_CONTENT.chairsTitle}</h2>}
-      {tables ? <div className="md-table-collection-links"><Link to="/collection/salontafels">Coffee tables</Link><Link to="/collection/bijzettafels">Side tables</Link></div>
-        : <Link to="/collection/fauteuils-statement-stoelen">View all armchairs <span aria-hidden="true">→</span></Link>}
+      {tables ? <div className="md-table-collection-links"><Link to={collectionPath('salontafels')}>Coffee tables</Link><Link to={collectionPath('bijzettafels')}>Side tables</Link></div>
+        : <Link to={collectionPath('fauteuils-statement-stoelen')}>View all armchairs <span aria-hidden="true">→</span></Link>}
     </div>
     <div className="reference-chair-grid md-chair-track" ref={track} role="group" tabIndex={0} aria-label={tables?'Featured coffee and side tables':'Featured chairs'}
       onScroll={()=>{if(performance.now()<resumeAt.current)deferGlide();update()}}
@@ -1055,7 +1056,7 @@ function Home({ products }: { products: Product[] }) {
           ].map((category) => (
             <Link
               key={category.slug}
-              to={`/collection/${category.slug}`}
+              to={collectionPath(category.slug)}
               style={{ backgroundImage: `linear-gradient(0deg,rgba(23,36,29,.72),rgba(23,36,29,.05) 65%),url(${reference(category.image)})` }}
             >
               <span>{category.name}</span>
@@ -1169,7 +1170,8 @@ function Catalog({
   products: Product[]
   addToCart: (slug: string, quantity: number) => void
 }) {
-  const { slug } = useParams()
+  const { slug: routeSlug } = useParams()
+  const slug = routeSlug ? collectionKey(routeSlug) : undefined
   const [params, setParams] = useSearchParams()
   const [filtersOpen, setFiltersOpen] = useState(false)
   const query = (params.get('q') || '').trim().toLowerCase()
@@ -1240,11 +1242,11 @@ function Catalog({
               {topCategories.map((category) => (
                 <details className="catalog-category" key={category.id}>
                   <summary>{categoryName(category.slug)}</summary>
-                  <Link to={`/collection/${category.slug}`}>View all {categoryName(category.slug).toLowerCase()}</Link>
+                  <Link to={collectionPath(category.slug)}>View all {categoryName(category.slug).toLowerCase()}</Link>
                   {categories
                     .filter((item) => item.parent === category.id)
                     .map((item) => (
-                      <Link className={slug === item.slug ? 'current' : ''} to={`/collection/${item.slug}`} key={item.id}>
+                      <Link className={slug === item.slug ? 'current' : ''} to={collectionPath(item.slug)} key={item.id}>
                         {categoryName(item.slug, item.name)}
                       </Link>
                     ))}
@@ -1384,7 +1386,7 @@ function ProductDetails({
           <div className="inquiry-badge">Ask about this piece</div>
           {product.categories[0] && (
             <p className="product-meta">
-              Collection: <Link to={`/collection/${product.categories[0].slug}`}>{productCategory(product)}</Link>
+              Collection: <Link to={collectionPath(product.categories[0].slug)}>{productCategory(product)}</Link>
             </p>
           )}
           <div className="add-cart">
@@ -2265,9 +2267,9 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home products={products} />} />
           <Route path="/shop" element={<Catalog products={products} addToCart={addToCart} />} />
-          <Route path="/collection/balietafels" element={<Navigate to="/collection/meubilair" replace />} />
-          <Route path="/collection/plafonnieres" element={<Navigate to="/collection/verlichting" replace />} />
-          <Route path="/collection/wanddecoratie" element={<Navigate to="/collection/decoratie" replace />} />
+
+
+
           <Route path="/collection/:slug" element={<Catalog products={products} addToCart={addToCart} />} />
           <Route path="/product/:slug" element={<ProductPage products={products} addToCart={addToCart} />} />
           <Route path="/cart" element={<CartPage products={products} cart={cart} setCart={setCart} />} />
