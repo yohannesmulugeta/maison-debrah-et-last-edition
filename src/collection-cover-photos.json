@@ -1,0 +1,126 @@
+{
+  "all": {
+    "image": {
+      "id": "living-dark",
+      "alt": "Dark showroom lounge with chandeliers, facing seats and a coffee table",
+      "portrait": false
+    }
+  },
+  "meubilair": {
+    "image": {
+      "id": "living-wide",
+      "alt": "Curved pale sofas and mirrored walls in the Addis Ababa showroom",
+      "portrait": false
+    }
+  },
+  "banken-hoekbanken": {
+    "image": {
+      "id": "living-chandeliers",
+      "alt": "Pale sofas facing each other under sculptural chandeliers",
+      "portrait": false
+    }
+  },
+  "eetkamertafels": {
+    "image": {
+      "id": "dining-wide",
+      "alt": "Dining table with ivory chairs set between sculptural stone columns",
+      "portrait": false
+    }
+  },
+  "eetkamerstoelen-barkrukken": {
+    "image": {
+      "id": "dscf3727",
+      "alt": "Curved upholstered dining chairs arranged side by side",
+      "portrait": true
+    }
+  },
+  "salontafels": {
+    "image": {
+      "id": "dscf3791",
+      "alt": "Dark sculptural coffee table with a decorative tray in the showroom",
+      "portrait": true
+    }
+  },
+  "bijzettafels": {
+    "image": {
+      "id": "dscf3794",
+      "alt": "Small round gold-toned side table beside a pale sofa",
+      "portrait": true
+    }
+  },
+  "commodes-nachtkastjes": {
+    "image": {
+      "id": "dscf3542",
+      "alt": "Round bedside table with flowers beside the showroom bed",
+      "portrait": true
+    }
+  },
+  "dressoires": {
+    "image": {
+      "id": "dining-sideboard",
+      "alt": "Timber sideboard with three decorative planters",
+      "portrait": true
+    }
+  },
+  "boekenkasten-planken": {
+    "image": {
+      "id": "dscf4053",
+      "alt": "Open shelving styled with ceramic objects in the showroom",
+      "portrait": true
+    }
+  },
+  "bedden-hoofdborden": {
+    "image": {
+      "id": "bedroom-wide",
+      "alt": "Centered showroom bed between warm pendant lights",
+      "portrait": false
+    }
+  },
+  "verlichting": {
+    "image": {
+      "id": "dining-ring",
+      "alt": "Ring chandelier lit above a furnished dining area",
+      "portrait": false
+    }
+  },
+  "hanglampen-kroonluchters": {
+    "image": {
+      "id": "bedroom-pendants",
+      "alt": "Cluster of glowing pendant globes above a bedside table",
+      "portrait": true
+    }
+  },
+  "tafellampen": {
+    "image": {
+      "id": "dscf3472",
+      "alt": "Table lamp with a warm shade against pale curtains",
+      "portrait": true
+    }
+  },
+  "decoratie": {
+    "image": {
+      "id": "dscf3639",
+      "alt": "Decorative vases and objects on a furnished showroom coffee table",
+      "portrait": true
+    }
+  },
+  "spiegels": {
+    "image": {
+      "id": "dscf3808",
+      "alt": "Sculptural curved showroom mirror above a console",
+      "portrait": true
+    }
+  },
+  "vazen-en-plantenbakken": {
+    "image": {
+      "id": "dscf3701",
+      "alt": "Sculptural ceramic vases beside sheer showroom curtains",
+      "portrait": true
+    },
+    "secondary": {
+      "id": "dscf3688",
+      "alt": "Three planters on a timber sideboard",
+      "portrait": true
+    }
+  }
+}

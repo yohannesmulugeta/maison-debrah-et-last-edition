@@ -1,0 +1,48 @@
+.catalog-page > .collection-hero--portrait {
+  display: grid;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 0 clamp(20px, 4vw, 78px);
+  background: #f4f0e9;
+  color: #2a352f;
+  padding: clamp(26px, 4.1vw, 72px) clamp(24px, 5vw, 92px);
+}
+.catalog-page > .collection-hero--portrait::after { display: none; }
+.collection-hero--portrait .collection-hero-breadcrumbs { grid-column: 1; grid-row: 1; }
+.collection-hero--portrait .collection-hero-copy { grid-column: 1; grid-row: 2; align-self: center; padding-block: 32px; }
+.collection-hero--portrait .collection-hero-copy > span,
+.collection-hero--portrait h1,
+.collection-hero--portrait .collection-hero-copy p { color: #2a352f; }
+.collection-hero--portrait .collection-hero-jump { background: #2a352f; border-color: #2a352f; }
+.collection-hero--portrait .collection-hero-jump:hover { background: #49574d; }
+.collection-cover-editorial {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(10px, 1.25vw, 26px);
+  min-width: 0;
+}
+.collection-cover-editorial figure { margin: 0; min-width: 0; display: flex; justify-content: center; }
+.collection-cover-editorial figure:first-child { width: 100%; }
+.collection-cover-editorial--pair figure:first-child { width: 63%; }
+.collection-cover-editorial--pair figure:last-child { width: 37%; }
+.collection-cover-editorial img { display: block; width: auto; max-width: 100%; height: auto; max-height: min(69svh, 690px); object-fit: contain; }
+.collection-cover-editorial--pair figure:last-child img { max-height: min(51svh, 480px); }
+@media(max-width: 720px) {
+  .catalog-page > .collection-hero--portrait {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr;
+    gap: 18px;
+    padding: 20px 18px 30px;
+  }
+  .collection-hero--portrait .collection-hero-copy { grid-column: 1; grid-row: 2; padding: 0; }
+  .collection-hero--portrait .collection-hero-copy > span { margin-bottom: 8px; }
+  .collection-hero--portrait .collection-hero-jump { margin-top: 10px; }
+  .collection-cover-editorial { grid-column: 1; grid-row: 3; }
+  .collection-cover-editorial img { max-height: 46svh; }
+  .collection-cover-editorial--pair figure:last-child img { max-height: 32svh; }
+}

@@ -2,6 +2,7 @@ import ShowroomHQ, { ShowroomFilms } from './ShowroomHQ'
 import './showroom-editorial.css'
 import './maison-editorial-v2.css'
 import { showroomPhoto, photoMeta } from './OriginalMedia'
+import coverPhotos from './collection-cover-photos.json'
 import { MaterialsPreview } from './MaterialsPreview'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -1107,6 +1108,18 @@ function Home({ products }: { products: Product[] }) {
   )
 }
 
+type CollectionCoverPhoto = {id: string; alt: string; portrait: boolean}
+const newCollectionCovers: Record<string, {image: CollectionCoverPhoto; secondary?: CollectionCoverPhoto}> = coverPhotos
+const coverAssets = import.meta.glob<string>('./collection-cover-media/*.webp', {eager:true, query:'?url', import:'default'})
+
+function categoryCoverImage(photo: CollectionCoverPhoto) {
+  const sizes = photo.portrait ? '(max-width: 720px) 90vw, 38vw' : '100vw'
+  const prefix = './collection-cover-media/'+photo.id
+  const small = coverAssets[prefix+'-540.webp']
+  const full = coverAssets[prefix+'-1040.webp']
+  return small && full ? {src:full, srcSet:small+' 540w, '+full+' 1040w', sizes} : showroomPhoto(photo.id,sizes)
+}
+
 function CollectionHero({ slug }: { slug?: string }) {
   const category = categories.find((item) => item.slug === slug)
   const parent = topCategories.find((item) => item.id === category?.parent)
@@ -1114,21 +1127,29 @@ function CollectionHero({ slug }: { slug?: string }) {
   const desktopImage = asset('/images/projects/'+scene.image+'-1600.webp')
   const hasXLImage = ['page-04-dining-area','page-24-room-4'].includes(scene.image)
   const title = slug ? categoryName(slug) : 'Furniture & interiors'
+  const cover = newCollectionCovers[slug || 'all']
 
   return (
-    <header className="collection-hero">
-      <picture className="collection-hero-media">
-        <img src={desktopImage}
-          srcSet={hasXLImage ? desktopImage+' 1600w, '+asset('/images/projects/'+scene.image+'-2400.webp')+' 2400w' : undefined}
-          sizes={hasXLImage ? '(orientation: portrait) max(100vw, 145svh), 100vw' : undefined}
-          alt={scene.alt} fetchPriority="high" />
-      </picture>
+    <header className={'collection-hero'+(cover?.image.portrait?' collection-hero--portrait':'')} data-cover={cover?.image.id}>
+      {cover?.image.portrait ? (
+        <div className={'collection-cover-editorial'+(cover.secondary?' collection-cover-editorial--pair':'')}>
+          <figure><img {...categoryCoverImage(cover.image)} alt={cover.image.alt} fetchPriority="high" /></figure>
+          {cover.secondary && <figure><img {...categoryCoverImage(cover.secondary)} alt={cover.secondary.alt} /></figure>}
+        </div>
+      ) : (
+        <picture className="collection-hero-media">
+          {cover ? <img {...categoryCoverImage(cover.image)} alt={cover.image.alt} fetchPriority="high" /> : <img src={desktopImage}
+            srcSet={hasXLImage ? desktopImage+' 1600w, '+asset('/images/projects/'+scene.image+'-2400.webp')+' 2400w' : undefined}
+            sizes={hasXLImage ? '(orientation: portrait) max(100vw, 145svh), 100vw' : undefined}
+            alt={scene.alt} fetchPriority="high" />}
+        </picture>
+      )}
       <nav className="collection-hero-breadcrumbs" aria-label="Breadcrumb">
         <Link to="/">Home</Link><span aria-hidden="true">/</span>
         {slug ? <><Link to="/shop">Collection</Link><span aria-hidden="true">/</span><span aria-current="page">{title}</span></> : <span aria-current="page">Collection</span>}
       </nav>
       <div className="collection-hero-copy">
-        <span>Inside our showroom</span>
+        <span>{cover ? 'Photographed in our Addis showroom' : 'Collection inspiration'}</span>
         <h1>{title}</h1>
         <p>{scene.description}</p>
         <button className="collection-hero-jump" type="button" onClick={()=>{
