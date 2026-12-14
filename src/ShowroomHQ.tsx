@@ -144,7 +144,7 @@ export function ShowroomFilms({suspended=false}: {suspended?:boolean}){
       </div>
     </section>
     <dialog className="mdhq-dialog mdhq-film-dialog mdhq-portrait-dialog" ref={film} aria-label="Showroom film" onClose={()=>{setWatching(null);restore()}} onClick={event=>{if(event.target===event.currentTarget)film.current?.close()}}>
-      {watching && <div className="mdhq-dialog-inner"><button type="button" ref={closeFilm} className="mdhq-dialog-close" aria-label="Close showroom film" onClick={()=>film.current?.close()}>&#215;</button><video src={original(watching)} poster={filmPoster(watching)} controls playsInline preload="metadata" aria-label={portraitClips.find(clip=>clip.id===watching)?.label}/></div>}
+      {watching && <div className="mdhq-dialog-inner"><button type="button" ref={closeFilm} className="mdhq-dialog-close" aria-label="Close showroom film" onClick={()=>film.current?.close()}>&#215;</button><video src={original(watching)} poster={filmPoster(watching)} controls playsInline autoPlay preload="metadata" aria-label={portraitClips.find(clip=>clip.id===watching)?.label}/></div>}
     </dialog>
   </>
 }
