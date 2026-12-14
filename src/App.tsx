@@ -1,7 +1,8 @@
+import ShowroomHQ from './ShowroomHQ'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { categories, categoryName, productCategory, productsInCategory, topCategories, type Product } from './data/catalog'
-import { collectionShowroomScenes, homeShowroomScenes, projectGroups } from './data/projectImages'
+import { collectionShowroomScenes, homeShowroomScenes } from './data/projectImages'
 import siteData from './data/site.json'
 import { PolicyContent, type PolicyType } from './PolicyContent'
 import { useInquirySubmission } from './inquiry'
@@ -1156,96 +1157,6 @@ function About() {
   )
 }
 
-const showroomGalleryImages = projectGroups.flatMap((group) =>
-  group.images.map((image) => ({ ...image, group: group.title }))
-)
-
-function Projects() {
-  const [selectedName, setSelectedName] = useState<string | null>(null)
-  const viewerRef = useRef<HTMLDialogElement>(null)
-  const closeRef = useRef<HTMLButtonElement>(null)
-  const openerRef = useRef<HTMLButtonElement | null>(null)
-  const selectedIndex = showroomGalleryImages.findIndex((image) => image.name === selectedName)
-  const selectedImage = showroomGalleryImages[selectedIndex]
-
-  useEffect(() => {
-    if (selectedName !== null && viewerRef.current && !viewerRef.current.open) {
-      viewerRef.current.showModal()
-      closeRef.current?.focus()
-    }
-  }, [selectedName])
-
-  const changeImage = (direction: number) => {
-    if (selectedIndex < 0) return
-    setSelectedName(showroomGalleryImages[(selectedIndex + direction + showroomGalleryImages.length) % showroomGalleryImages.length].name)
-  }
-
-  return (
-    <StandardPage title="Inside the Maison Debrah showroom">
-      <p className="concept-intro">Explore photographs of our completed showroom, from the entrance and reception to the furnished living, dining and bedroom spaces.</p>
-      {projectGroups.map((group) => (
-        <section className="concept-group" key={group.title} aria-label={group.title}>
-          <h2>{group.title}</h2>
-          <div className={`concept-gallery${group.images.length === 1 ? ' concept-gallery--single' : ''}`}>
-            {group.images.map((image, index) => (
-              <figure className="concept-card" key={image.name}>
-                <button type="button" aria-label={`View ${image.alt} in the showroom gallery`} onClick={(event) => {
-                  openerRef.current = event.currentTarget
-                  setSelectedName(image.name)
-                }}>
-                  <img
-                    src={asset(`/images/projects/${image.name}-640.webp`)}
-                    alt={image.alt}
-                    width="640"
-                    height="380"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <span>View image <span aria-hidden="true">↗</span></span>
-                </button>
-                <figcaption>{group.title} · View {index + 1}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-      ))}
-      <Link className="reference-button concept-contact" to="/contact">Plan a showroom visit</Link>
-      <dialog
-        ref={viewerRef}
-        className="showroom-viewer"
-        aria-label="Showroom photograph viewer"
-        onClose={() => {
-          setSelectedName(null)
-          openerRef.current?.focus()
-        }}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) event.currentTarget.close()
-        }}
-        onKeyDown={(event) => {
-          if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-            event.preventDefault()
-            changeImage(event.key === 'ArrowRight' ? 1 : -1)
-          }
-        }}
-      >
-        {selectedImage && (
-          <div className="showroom-viewer-content">
-            <button ref={closeRef} className="showroom-viewer-close" type="button" onClick={() => viewerRef.current?.close()} aria-label="Close showroom photograph">×</button>
-            <img src={asset(`/images/projects/${selectedImage.name}-1600.webp`)} alt={selectedImage.alt} />
-            <div className="showroom-viewer-footer">
-              <p aria-live="polite">{selectedImage.group} · {selectedIndex + 1} of {showroomGalleryImages.length}</p>
-              <div>
-                <button type="button" onClick={() => changeImage(-1)} aria-label="Previous showroom photograph">← Previous</button>
-                <button type="button" onClick={() => changeImage(1)} aria-label="Next showroom photograph">Next →</button>
-              </div>
-            </div>
-          </div>
-        )}
-      </dialog>
-    </StandardPage>
-  )
-}
-
 function Contact() {
   return (
     <StandardPage title="Contact & Addis Ababa Showroom">
@@ -1966,7 +1877,7 @@ export default function App() {
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/account" element={<AccountPage />} />
           <Route path="/about" element={<About />} />
-          <Route path="/projects" element={<Projects />} />
+          <Route path="/projects" element={<ShowroomHQ />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/professionals" element={<BusinessPage />} />
           {[

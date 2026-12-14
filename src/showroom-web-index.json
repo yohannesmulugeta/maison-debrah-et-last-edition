@@ -1,0 +1,439 @@
+{
+  "living-wide": [
+    {
+      "file": "living-wide-720.webp",
+      "width": 720,
+      "height": 480,
+      "bytes": 51866,
+      "reduced_view_rmse": 1.7
+    },
+    {
+      "file": "living-wide-1440.webp",
+      "width": 1440,
+      "height": 960,
+      "bytes": 150968,
+      "reduced_view_rmse": 1.04
+    },
+    {
+      "file": "living-wide-2400.webp",
+      "width": 2400,
+      "height": 1600,
+      "bytes": 437734,
+      "reduced_view_rmse": 0.73
+    }
+  ],
+  "living-chandeliers": [
+    {
+      "file": "living-chandeliers-720.webp",
+      "width": 720,
+      "height": 480,
+      "bytes": 52172,
+      "reduced_view_rmse": 1.6
+    },
+    {
+      "file": "living-chandeliers-1440.webp",
+      "width": 1440,
+      "height": 960,
+      "bytes": 167954,
+      "reduced_view_rmse": 1.02
+    },
+    {
+      "file": "living-chandeliers-2400.webp",
+      "width": 2400,
+      "height": 1600,
+      "bytes": 470102,
+      "reduced_view_rmse": 0.75
+    }
+  ],
+  "living-dark": [
+    {
+      "file": "living-dark-720.webp",
+      "width": 720,
+      "height": 485,
+      "bytes": 50662,
+      "reduced_view_rmse": 1.48
+    },
+    {
+      "file": "living-dark-1440.webp",
+      "width": 1440,
+      "height": 971,
+      "bytes": 175844,
+      "reduced_view_rmse": 0.95
+    },
+    {
+      "file": "living-dark-2400.webp",
+      "width": 2400,
+      "height": 1618,
+      "bytes": 581076,
+      "reduced_view_rmse": 0.69
+    }
+  ],
+  "living-detail": [
+    {
+      "file": "living-detail-720.webp",
+      "width": 480,
+      "height": 720,
+      "bytes": 51886,
+      "reduced_view_rmse": 2.09
+    },
+    {
+      "file": "living-detail-1440.webp",
+      "width": 960,
+      "height": 1440,
+      "bytes": 148114,
+      "reduced_view_rmse": 1.19
+    },
+    {
+      "file": "living-detail-2400.webp",
+      "width": 1600,
+      "height": 2400,
+      "bytes": 342210,
+      "reduced_view_rmse": 0.81
+    }
+  ],
+  "living-lamp": [
+    {
+      "file": "living-lamp-720.webp",
+      "width": 480,
+      "height": 720,
+      "bytes": 54234,
+      "reduced_view_rmse": 1.58
+    },
+    {
+      "file": "living-lamp-1440.webp",
+      "width": 960,
+      "height": 1440,
+      "bytes": 198810,
+      "reduced_view_rmse": 1.03
+    },
+    {
+      "file": "living-lamp-2400.webp",
+      "width": 1600,
+      "height": 2400,
+      "bytes": 694834,
+      "reduced_view_rmse": 0.71
+    }
+  ],
+  "living-sofa": [
+    {
+      "file": "living-sofa-720.webp",
+      "width": 480,
+      "height": 720,
+      "bytes": 32522,
+      "reduced_view_rmse": 1.59
+    },
+    {
+      "file": "living-sofa-1440.webp",
+      "width": 960,
+      "height": 1440,
+      "bytes": 112130,
+      "reduced_view_rmse": 1.05
+    },
+    {
+      "file": "living-sofa-2400.webp",
+      "width": 1600,
+      "height": 2400,
+      "bytes": 335064,
+      "reduced_view_rmse": 0.75
+    }
+  ],
+  "dining-wide": [
+    {
+      "file": "dining-wide-720.webp",
+      "width": 720,
+      "height": 480,
+      "bytes": 86282,
+      "reduced_view_rmse": 2.0
+    },
+    {
+      "file": "dining-wide-1440.webp",
+      "width": 1440,
+      "height": 960,
+      "bytes": 304824,
+      "reduced_view_rmse": 1.19
+    },
+    {
+      "file": "dining-wide-2400.webp",
+      "width": 2400,
+      "height": 1600,
+      "bytes": 827096,
+      "reduced_view_rmse": 0.75
+    }
+  ],
+  "dining-ring": [
+    {
+      "file": "dining-ring-720.webp",
+      "width": 720,
+      "height": 480,
+      "bytes": 81124,
+      "reduced_view_rmse": 1.96
+    },
+    {
+      "file": "dining-ring-1440.webp",
+      "width": 1440,
+      "height": 960,
+      "bytes": 290356,
+      "reduced_view_rmse": 1.12
+    },
+    {
+      "file": "dining-ring-2400.webp",
+      "width": 2400,
+      "height": 1600,
+      "bytes": 792322,
+      "reduced_view_rmse": 0.75
+    }
+  ],
+  "dining-sideboard": [
+    {
+      "file": "dining-sideboard-720.webp",
+      "width": 480,
+      "height": 720,
+      "bytes": 29628,
+      "reduced_view_rmse": 1.55
+    },
+    {
+      "file": "dining-sideboard-1440.webp",
+      "width": 960,
+      "height": 1440,
+      "bytes": 88856,
+      "reduced_view_rmse": 1.0
+    },
+    {
+      "file": "dining-sideboard-2400.webp",
+      "width": 1600,
+      "height": 2400,
+      "bytes": 240140,
+      "reduced_view_rmse": 0.74
+    }
+  ],
+  "bedroom-wide": [
+    {
+      "file": "bedroom-wide-720.webp",
+      "width": 720,
+      "height": 480,
+      "bytes": 34680,
+      "reduced_view_rmse": 1.47
+    },
+    {
+      "file": "bedroom-wide-1440.webp",
+      "width": 1440,
+      "height": 960,
+      "bytes": 116924,
+      "reduced_view_rmse": 0.97
+    },
+    {
+      "file": "bedroom-wide-2400.webp",
+      "width": 2400,
+      "height": 1600,
+      "bytes": 413884,
+      "reduced_view_rmse": 0.72
+    }
+  ],
+  "bedroom-screen": [
+    {
+      "file": "bedroom-screen-720.webp",
+      "width": 720,
+      "height": 480,
+      "bytes": 71856,
+      "reduced_view_rmse": 1.66
+    },
+    {
+      "file": "bedroom-screen-1440.webp",
+      "width": 1440,
+      "height": 960,
+      "bytes": 258788,
+      "reduced_view_rmse": 1.04
+    },
+    {
+      "file": "bedroom-screen-2400.webp",
+      "width": 2400,
+      "height": 1600,
+      "bytes": 762258,
+      "reduced_view_rmse": 0.72
+    }
+  ],
+  "bedroom-detail": [
+    {
+      "file": "bedroom-detail-720.webp",
+      "width": 480,
+      "height": 720,
+      "bytes": 75040,
+      "reduced_view_rmse": 1.93
+    },
+    {
+      "file": "bedroom-detail-1440.webp",
+      "width": 960,
+      "height": 1440,
+      "bytes": 255596,
+      "reduced_view_rmse": 1.14
+    },
+    {
+      "file": "bedroom-detail-2400.webp",
+      "width": 1600,
+      "height": 2400,
+      "bytes": 704206,
+      "reduced_view_rmse": 0.72
+    }
+  ],
+  "materials-wide": [
+    {
+      "file": "materials-wide-720.webp",
+      "width": 720,
+      "height": 480,
+      "bytes": 57530,
+      "reduced_view_rmse": 1.64
+    },
+    {
+      "file": "materials-wide-1440.webp",
+      "width": 1440,
+      "height": 960,
+      "bytes": 185650,
+      "reduced_view_rmse": 1.05
+    },
+    {
+      "file": "materials-wide-2400.webp",
+      "width": 2400,
+      "height": 1600,
+      "bytes": 550686,
+      "reduced_view_rmse": 0.72
+    }
+  ],
+  "materials-timber": [
+    {
+      "file": "materials-timber-720.webp",
+      "width": 480,
+      "height": 720,
+      "bytes": 58928,
+      "reduced_view_rmse": 1.77
+    },
+    {
+      "file": "materials-timber-1440.webp",
+      "width": 960,
+      "height": 1440,
+      "bytes": 194948,
+      "reduced_view_rmse": 1.11
+    },
+    {
+      "file": "materials-timber-2400.webp",
+      "width": 1600,
+      "height": 2400,
+      "bytes": 587588,
+      "reduced_view_rmse": 0.72
+    }
+  ],
+  "materials-stone": [
+    {
+      "file": "materials-stone-720.webp",
+      "width": 480,
+      "height": 720,
+      "bytes": 105382,
+      "reduced_view_rmse": 2.47
+    },
+    {
+      "file": "materials-stone-1440.webp",
+      "width": 960,
+      "height": 1440,
+      "bytes": 283638,
+      "reduced_view_rmse": 1.32
+    },
+    {
+      "file": "materials-stone-2400.webp",
+      "width": 1600,
+      "height": 2400,
+      "bytes": 683778,
+      "reduced_view_rmse": 0.77
+    }
+  ],
+  "living-glass": [
+    {
+      "file": "living-glass-720.webp",
+      "width": 480,
+      "height": 720,
+      "bytes": 65354,
+      "reduced_view_rmse": 1.85
+    },
+    {
+      "file": "living-glass-1440.webp",
+      "width": 960,
+      "height": 1440,
+      "bytes": 223774,
+      "reduced_view_rmse": 1.18
+    },
+    {
+      "file": "living-glass-2400.webp",
+      "width": 1600,
+      "height": 2400,
+      "bytes": 614992,
+      "reduced_view_rmse": 0.8
+    }
+  ],
+  "dining-chair-detail": [
+    {
+      "file": "dining-chair-detail-720.webp",
+      "width": 480,
+      "height": 720,
+      "bytes": 15432,
+      "reduced_view_rmse": 1.32
+    },
+    {
+      "file": "dining-chair-detail-1440.webp",
+      "width": 960,
+      "height": 1440,
+      "bytes": 41614,
+      "reduced_view_rmse": 0.92
+    },
+    {
+      "file": "dining-chair-detail-2400.webp",
+      "width": 1600,
+      "height": 2400,
+      "bytes": 127820,
+      "reduced_view_rmse": 0.72
+    }
+  ],
+  "bedroom-pendants": [
+    {
+      "file": "bedroom-pendants-720.webp",
+      "width": 480,
+      "height": 720,
+      "bytes": 11992,
+      "reduced_view_rmse": 1.42
+    },
+    {
+      "file": "bedroom-pendants-1440.webp",
+      "width": 960,
+      "height": 1440,
+      "bytes": 32396,
+      "reduced_view_rmse": 0.91
+    },
+    {
+      "file": "bedroom-pendants-2400.webp",
+      "width": 1600,
+      "height": 2400,
+      "bytes": 88942,
+      "reduced_view_rmse": 0.71
+    }
+  ],
+  "materials-wall": [
+    {
+      "file": "materials-wall-720.webp",
+      "width": 480,
+      "height": 720,
+      "bytes": 123022,
+      "reduced_view_rmse": 2.42
+    },
+    {
+      "file": "materials-wall-1440.webp",
+      "width": 960,
+      "height": 1440,
+      "bytes": 532788,
+      "reduced_view_rmse": 1.34
+    },
+    {
+      "file": "materials-wall-2400.webp",
+      "width": 1600,
+      "height": 2400,
+      "bytes": 1522040,
+      "reduced_view_rmse": 0.8
+    }
+  ]
+}
