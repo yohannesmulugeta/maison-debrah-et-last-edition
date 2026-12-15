@@ -91,7 +91,9 @@ await Promise.all([...pages].map(async ([path,p])=>{
  await mkdir(dirname(join('dist',f)),{recursive:true})
  await doc(f,html)
 }))
+const { slugs: pausedSlugs } = await readJSON('content/catalogue-paused.json')
 const redirectRules=[
+ ...pausedSlugs.map((slug) => `/product/${slug} /shop 302`),
  ...Object.entries(collections).filter(([old,[slug]])=>old!==slug).map(([old,[slug]])=>`/collection/${old} /collection/${slug} 301`),
  ...Object.entries(retired).map(([old,key])=>`/collection/${old} /collection/${collections[key][0]} 301`)
 ]

@@ -9,6 +9,10 @@ const categoryIds = new Set(categories.map(({ id }) => id))
 const ids = new Set()
 const slugs = new Set()
 const errors = []
+const { slugs: pausedSlugs } = readJson('../content/catalogue-paused.json')
+if (!Array.isArray(pausedSlugs)) throw new Error('catalogue-paused.json: slugs must be an array')
+const paused = new Set(pausedSlugs)
+if (paused.size !== pausedSlugs.length) errors.push('catalogue-paused.json: duplicate slug')
 const hasText = (value) => typeof value === 'string' && value.trim().length > 0
 
 if (!productFiles.length) errors.push('content/products must contain product JSON files')
@@ -30,6 +34,14 @@ else products.forEach((product, index) => {
   if (!Number.isInteger(product.shopOrder)) errors.push(`${label}: display order must be a whole number`)
 })
 
+for (const slug of paused) if (!slugs.has(slug)) errors.push(`catalogue-paused.json: unknown product ${slug}`)
+const publicProducts = products.filter((product) => !paused.has(product?.slug))
+for (const { slug, images } of publicProducts) {
+  if (images?.some((image) => [image?.src, image?.thumbnail].some((value) => typeof value === 'string' && value.includes('staging5.nl.maisondebrah.com/')))) {
+    errors.push(`${slug}: public images must not depend on the retired photo host`)
+  }
+}
+
 if (!site.contact || !/^\d+$/.test(site.contact.whatsappRaw) || !hasText(site.contact.email) || !site.contact.email.includes('@')) errors.push('site.json: contact needs a WhatsApp number and email')
 if (!hasText(site.contact?.salesEmail) || !site.contact.salesEmail.includes('@')) errors.push('site.json: sales email is required')
 if (!hasText(site.home?.heroTitle)) errors.push('site.json: homepage hero title is required')
@@ -39,6 +51,6 @@ if (errors.length) {
   process.exitCode = 1
 } else {
   mkdirSync(new URL('../public/data/', import.meta.url), { recursive: true })
-  writeFileSync(new URL('../public/data/products.json', import.meta.url), JSON.stringify(products))
-  console.log(`Content valid: ${products.length} products; generated public/data/products.json`)
+  writeFileSync(new URL('../public/data/products.json', import.meta.url), JSON.stringify(publicProducts))
+  console.log(`Content valid: ${publicProducts.length} public products, ${paused.size} temporarily hidden; generated public/data/products.json`)
 }

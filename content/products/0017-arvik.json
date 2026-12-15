@@ -14,9 +14,14 @@
   ],
   "images": [
     {
-      "src": "https://staging5.nl.maisondebrah.com/wp-content/uploads/2026/06/CS24235-1200x1200-1.jpg",
-      "thumbnail": "https://staging5.nl.maisondebrah.com/wp-content/uploads/2026/06/CS24235-1200x1200-1-500x500.jpg",
-      "alt": "Arvik — Consoletafels by Maison Debrah"
+      "src": "/media/catalogue-recovery-2026-12/arvik/01.jpg",
+      "thumbnail": "/media/catalogue-recovery-2026-12/arvik/01.jpg",
+      "alt": "Arvik | Maison Debrah"
+    },
+    {
+      "src": "/media/catalogue-recovery-2026-12/arvik/02.jpg",
+      "thumbnail": "/media/catalogue-recovery-2026-12/arvik/02.jpg",
+      "alt": "Arvik | Maison Debrah"
     }
   ],
   "dimensions": "N/A",

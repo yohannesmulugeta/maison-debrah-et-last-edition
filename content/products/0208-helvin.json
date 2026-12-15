@@ -14,14 +14,14 @@
   ],
   "images": [
     {
-      "src": "https://staging5.nl.maisondebrah.com/wp-content/uploads/2026/06/T25048-1200x1200-1.jpg",
-      "thumbnail": "https://staging5.nl.maisondebrah.com/wp-content/uploads/2026/06/T25048-1200x1200-1-500x500.jpg",
-      "alt": "Helvin — Eetkamertafels by Maison Debrah"
+      "src": "/media/catalogue-recovery-2026-12/helvin/01.webp",
+      "thumbnail": "/media/catalogue-recovery-2026-12/helvin/01.webp",
+      "alt": "Helvin | Maison Debrah"
     },
     {
-      "src": "https://staging5.nl.maisondebrah.com/wp-content/uploads/2026/06/T25048-1200x1200-2.jpg",
-      "thumbnail": "https://staging5.nl.maisondebrah.com/wp-content/uploads/2026/06/T25048-1200x1200-2-500x500.jpg",
-      "alt": "Helvin — Eetkamertafels by Maison Debrah"
+      "src": "/media/catalogue-recovery-2026-12/helvin/02.webp",
+      "thumbnail": "/media/catalogue-recovery-2026-12/helvin/02.webp",
+      "alt": "Helvin | Maison Debrah"
     }
   ],
   "dimensions": "N/A",

@@ -14,14 +14,14 @@
   ],
   "images": [
     {
-      "src": "https://staging5.nl.maisondebrah.com/wp-content/uploads/2026/06/RD24067-1200x1200-1.jpg",
-      "thumbnail": "https://staging5.nl.maisondebrah.com/wp-content/uploads/2026/06/RD24067-1200x1200-1-500x500.jpg",
-      "alt": "Kelmor — Boekenkasten &amp; planken by Maison Debrah"
+      "src": "/media/catalogue-recovery-2026-12/kelmor/01.webp",
+      "thumbnail": "/media/catalogue-recovery-2026-12/kelmor/01.webp",
+      "alt": "Kelmor | Maison Debrah"
     },
     {
-      "src": "https://staging5.nl.maisondebrah.com/wp-content/uploads/2026/06/RD24067-1200x1200-2.jpg",
-      "thumbnail": "https://staging5.nl.maisondebrah.com/wp-content/uploads/2026/06/RD24067-1200x1200-2-500x500.jpg",
-      "alt": "Kelmor — Boekenkasten &amp; planken by Maison Debrah"
+      "src": "/media/catalogue-recovery-2026-12/kelmor/02.webp",
+      "thumbnail": "/media/catalogue-recovery-2026-12/kelmor/02.webp",
+      "alt": "Kelmor | Maison Debrah"
     }
   ],
   "dimensions": "N/A",
